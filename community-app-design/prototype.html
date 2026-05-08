@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>邻里圈 - 小区论坛 APP 设计稿</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --cream-bg:#FFF8F0;
+  --cream-card:#FFFFFF;
+  --cream-warm:#FDF5E6;
+  --cream-dark:#FAF0E6;
+  --primary:#E8A87C;
+  --primary-dark:#D4956B;
+  --primary-light:#F5CBA7;
+  --secondary:#85CDCA;
+  --secondary-dark:#6BB5B2;
+  --accent:#E27D60;
+  --text-primary:#4A4A4A;
+  --text-secondary:#7A7A7A;
+  --text-light:#B0B0B0;
+  --border:#E8E0D8;
+  --shadow:0 4px 20px rgba(232,168,124,0.15);
+  --shadow-sm:0 2px 8px rgba(0,0,0,0.06);
+  --shadow-lg:0 8px 32px rgba(232,168,124,0.2);
+  --radius:16px;
+  --radius-sm:10px;
+  --radius-lg:24px;
+}
+body{font-family:'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;background:var(--cream-bg);color:var(--text-primary);line-height:1.6}
+
+/* 设计标注页头 */
+.design-header{background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;padding:48px 32px;text-align:center;margin-bottom:48px}
+.design-header h1{font-size:36px;font-weight:700;margin-bottom:8px}
+.design-header p{font-size:18px;opacity:0.9}
+
+/* 页面容器 */
+.pages-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(375px,1fr));gap:48px;padding:0 32px 64px;max-width:1600px;margin:0 auto}
+.phone-frame{background:#fff;border-radius:40px;padding:12px;box-shadow:var(--shadow-lg);position:relative;overflow:hidden}
+.phone-frame::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:120px;height:28px;background:#fff;border-radius:0 0 16px 16px;z-index:10}
+.phone-screen{border-radius:28px;overflow:hidden;background:var(--cream-bg);min-height:780px;position:relative}
+
+/* 标注样式 */
+.annotation{position:absolute;background:rgba(226,125,96,0.9);color:#fff;padding:4px 10px;border-radius:8px;font-size:11px;white-space:nowrap;z-index:5;pointer-events:none}
+.annotation-line{position:absolute;background:var(--accent);height:1px;z-index:4;pointer-events:none}
+
+/* 状态栏 */
+.status-bar{height:44px;background:var(--cream-bg);display:flex;align-items:flex-end;justify-content:space-between;padding:0 20px 6px;font-size:12px;font-weight:600}
+.status-bar .time{font-size:14px}
+.status-bar .icons{display:flex;gap:6px;align-items:center}
+.status-bar .icons span{font-size:12px}
+
+/* 底部导航 */
+.tab-bar{position:absolute;bottom:0;left:0;right:0;height:80px;background:#fff;display:flex;border-top:1px solid var(--border);padding-top:8px}
+.tab-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--text-light);font-size:10px;cursor:pointer}
+.tab-item.active{color:var(--primary)}
+.tab-icon{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:16px}
+
+/* 页面标题 */
+.page-title{padding:16px 20px;background:#fff;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+.page-title h2{font-size:18px;font-weight:600}
+.page-title .back{font-size:20px;color:var(--text-secondary)}
+
+/* 登录注册页 */
+.login-page{background:linear-gradient(180deg,var(--primary-light) 0%,var(--cream-bg) 60%);min-height:780px;display:flex;flex-direction:column;align-items:center;padding:60px 32px 40px}
+.login-logo{width:80px;height:80px;background:linear-gradient(135deg,var(--primary),var(--accent));border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:36px;color:#fff;margin-bottom:16px;box-shadow:var(--shadow)}
+.login-title{font-size:28px;font-weight:700;color:var(--text-primary);margin-bottom:8px}
+.login-subtitle{font-size:14px;color:var(--text-secondary);margin-bottom:48px}
+.login-form{width:100%;display:flex;flex-direction:column;gap:16px}
+.input-group{background:#fff;border-radius:var(--radius-sm);padding:16px;border:1px solid var(--border)}
+.input-group label{display:block;font-size:12px;color:var(--text-secondary);margin-bottom:6px}
+.input-group input{width:100%;border:none;outline:none;font-size:15px;color:var(--text-primary)}
+.input-group input::placeholder{color:var(--text-light)}
+.login-btn{background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;border:none;border-radius:var(--radius-sm);padding:16px;font-size:16px;font-weight:600;margin-top:16px;cursor:pointer;box-shadow:var(--shadow)}
+.login-links{display:flex;justify-content:space-between;margin-top:16px;width:100%}
+.login-links a{font-size:13px;color:var(--primary);text-decoration:none}
+.login-divider{display:flex;align-items:center;gap:16px;margin:32px 0;width:100%}
+.login-divider::before,.login-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.login-divider span{font-size:12px;color:var(--text-light)}
+.social-login{display:flex;gap:16px}
+.social-btn{width:48px;height:48px;border-radius:50%;background:#fff;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer}
+
+/* 首页 */
+.home-header{padding:16px 20px;background:#fff}
+.home-header .greeting{font-size:14px;color:var(--text-secondary)}
+.home-header h1{font-size:22px;font-weight:700;margin-top:4px}
+.search-bar{margin:16px 20px;background:#fff;border-radius:var(--radius);padding:12px 16px;display:flex;align-items:center;gap:10px;border:1px solid var(--border)}
+.search-bar input{border:none;outline:none;flex:1;font-size:14px}
+.search-bar .icon{color:var(--text-light);font-size:18px}
+
+/* 小区公告 */
+.section-title{display:flex;justify-content:space-between;align-items:center;padding:20px 20px 12px}
+.section-title h3{font-size:16px;font-weight:600}
+.section-title a{font-size:12px;color:var(--primary);text-decoration:none}
+.notice-card{margin:0 20px 16px;background:linear-gradient(135deg,var(--secondary),var(--secondary-dark));border-radius:var(--radius);padding:16px;color:#fff;box-shadow:0 4px 16px rgba(133,205,202,0.3)}
+.notice-card .badge{display:inline-block;background:rgba(255,255,255,0.3);padding:4px 10px;border-radius:20px;font-size:11px;margin-bottom:10px}
+.notice-card h4{font-size:15px;font-weight:600;margin-bottom:6px}
+.notice-card p{font-size:12px;opacity:0.9;line-height:1.5}
+
+/* 帖子列表 */
+.post-card{margin:0 20px 16px;background:#fff;border-radius:var(--radius);padding:16px;box-shadow:var(--shadow-sm)}
+.post-header{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;font-weight:600}
+.avatar.a1{background:linear-gradient(135deg,#E8A87C,#E27D60)}
+.avatar.a2{background:linear-gradient(135deg,#85CDCA,#4ECDC4)}
+.avatar.a3{background:linear-gradient(135deg,#DDA0DD,#BA55D3)}
+.post-user-info{flex:1}
+.post-user-info .name{font-size:14px;font-weight:600}
+.post-user-info .time{font-size:11px;color:var(--text-light)}
+.post-tag{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:500}
+.tag-notice{background:rgba(226,125,96,0.1);color:var(--accent)}
+.tag-discuss{background:rgba(133,205,202,0.2);color:var(--secondary-dark)}
+.tag-help{background:rgba(232,168,124,0.2);color:var(--primary-dark)}
+.post-title{font-size:15px;font-weight:600;margin-bottom:8px;line-height:1.4}
+.post-excerpt{font-size:13px;color:var(--text-secondary);margin-bottom:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.post-footer{display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px solid var(--cream-bg)}
+.post-stats{display:flex;gap:16px}
+.post-stat{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--text-light)}
+
+/* 发帖页 */
+.compose-header{padding:16px 20px;background:#fff;display:flex;align-items:center;justify-content:space-between}
+.compose-header .cancel{font-size:15px;color:var(--text-secondary)}
+.compose-header h2{font-size:16px;font-weight:600}
+.compose-header .publish{font-size:15px;color:var(--primary);font-weight:600}
+.compose-body{padding:20px}
+.compose-title-input{width:100%;border:none;outline:none;font-size:18px;font-weight:600;padding:16px 0;border-bottom:1px solid var(--border);margin-bottom:16px}
+.compose-title-input::placeholder{color:var(--text-light)}
+.compose-content-input{width:100%;border:none;outline:none;font-size:14px;line-height:1.8;min-height:200px;resize:none}
+.compose-content-input::placeholder{color:var(--text-light)}
+.compose-toolbar{display:flex;gap:24px;padding:20px;background:#fff;border-top:1px solid var(--border)}
+.tool-btn{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;color:var(--text-secondary)}
+.tool-btn .icon{width:40px;height:40px;border-radius:10px;background:var(--cream-bg);display:flex;align-items:center;justify-content:center;font-size:18px}
+
+/* 帖子详情 */
+.detail-header{padding:20px;background:#fff}
+.detail-user{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.detail-user .name{font-size:16px;font-weight:600}
+.detail-user .time{font-size:12px;color:var(--text-light)}
+.detail-title{font-size:20px;font-weight:700;margin-bottom:16px;line-height:1.4}
+.detail-content{font-size:14px;line-height:1.8;color:var(--text-primary)}
+.detail-images{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:20px 0}
+.detail-img{aspect-ratio:1;background:var(--cream-dark);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--text-light)}
+.detail-actions{display:flex;justify-content:space-around;padding:16px;background:#fff;border-top:1px solid var(--border)}
+.action-btn{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--text-secondary)}
+
+/* 评论区 */
+.comment-section{padding:20px;background:#fff;margin-top:12px}
+.comment-section h4{font-size:15px;font-weight:600;margin-bottom:16px}
+.comment-item{display:flex;gap:12px;margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--cream-bg)}
+.comment-avatar{width:32px;height:32px;border-radius:50%;flex-shrink:0}
+.comment-body{flex:1}
+.comment-body .name{font-size:13px;font-weight:600}
+.comment-body .text{font-size:13px;color:var(--text-secondary);margin-top:4px}
+.comment-body .meta{font-size:11px;color:var(--text-light);margin-top:6px}
+.comment-input-bar{position:absolute;bottom:80px;left:0;right:0;background:#fff;padding:12px 16px;border-top:1px solid var(--border);display:flex;gap:12px}
+.comment-input{flex:1;background:var(--cream-bg);border:none;border-radius:20px;padding:10px 16px;font-size:13px;outline:none}
+.comment-send{background:var(--primary);color:#fff;border:none;border-radius:20px;padding:10px 20px;font-size:13px;font-weight:600}
+
+/* 个人中心 */
+.profile-header{background:linear-gradient(135deg,var(--primary),var(--accent));padding:32px 20px 60px;color:#fff;text-align:center}
+.profile-avatar{width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,0.3);margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:28px;border:3px solid rgba(255,255,255,0.5)}
+.profile-name{font-size:18px;font-weight:600}
+.profile-building{font-size:13px;opacity:0.9;margin-top:4px}
+.profile-stats{display:flex;justify-content:space-around;margin:-40px 20px 20px;background:#fff;border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.stat-item{text-align:center}
+.stat-item .num{font-size:20px;font-weight:700;color:var(--text-primary)}
+.stat-item .label{font-size:11px;color:var(--text-secondary);margin-top:2px}
+.menu-section{margin:0 20px 16px;background:#fff;border-radius:var(--radius);padding:8px 0;box-shadow:var(--shadow-sm)}
+.menu-item{display:flex;align-items:center;padding:14px 16px;border-bottom:1px solid var(--cream-bg)}
+.menu-item:last-child{border-bottom:none}
+.menu-item .icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;margin-right:12px}
+.menu-item .icon.i1{background:rgba(232,168,124,0.15);color:var(--primary)}
+.menu-item .icon.i2{background:rgba(133,205,202,0.2);color:var(--secondary-dark)}
+.menu-item .icon.i3{background:rgba(226,125,96,0.1);color:var(--accent)}
+.menu-item .icon.i4{background:rgba(186,85,211,0.1);color:#BA55D3}
+.menu-item .text{flex:1;font-size:14px}
+.menu-item .arrow{color:var(--text-light);font-size:14px}
+
+/* 设计规范页 */
+.spec-page{background:#fff;padding:48px 32px}
+.spec-page h2{font-size:24px;font-weight:700;margin-bottom:32px;color:var(--text-primary);border-left:4px solid var(--primary);padding-left:16px}
+.spec-section{margin-bottom:40px}
+.spec-section h3{font-size:18px;font-weight:600;margin-bottom:20px;color:var(--text-primary)}
+.color-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px}
+.color-item{border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-sm)}
+.color-swatch{height:80px}
+.color-info{padding:12px;background:#fff}
+.color-info .name{font-size:13px;font-weight:600}
+.color-info .hex{font-size:11px;color:var(--text-light);margin-top:4px}
+.spacing-demo{display:flex;align-items:end;gap:16px;margin-bottom:24px}
+.spacing-item{background:var(--primary-light);border-radius:8px;height:40px;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--text-secondary)}
+.font-demo{margin-bottom:16px}
+.font-demo .label{font-size:12px;color:var(--text-light);margin-bottom:4px}
+
+/* 尺寸标注 */
+.dimension{position:absolute;display:flex;align-items:center;gap:4px;font-size:10px;color:var(--accent)}
+.dimension.horizontal{flex-direction:row}
+.dimension.vertical{flex-direction:column}
+
+/* 响应式 */
+@media(max-width:800px){
+  .pages-grid{grid-template-columns:1fr}
+  .design-header h1{font-size:28px}
+}
+</style>
+</head>
+<body>
+
+<div class="design-header">
+  <h1>邻里圈 - 小区论坛 APP</h1>
+  <p>现代化扁平奶油风格设计稿 / Design Specs v1.0</p>
+</div>
+
+<div class="pages-grid">
+
+<!-- ========== 1. 登录页 ========== -->
+<div class="phone-frame">
+  <div class="phone-screen">
+    <div class="status-bar">
+      <span class="time">9:41</span>
+      <span class="icons"><span>📶</span><span>🔋</span></span>
+    </div>
+    <div class="login-page">
+      <div class="login-logo">🏘</div>
+      <div class="login-title">邻里圈</div>
+      <div class="login-subtitle">连接每一位邻居，共建美好家园</div>
+      <div class="login-form">
+        <div class="input-group">
+          <label>手机号</label>
+          <input type="tel" placeholder="请输入手机号码">
+        </div>
+        <div class="input-group">
+          <label>验证码</label>
+          <div style="display:flex;gap:12px;align-items:center">
+            <input type="text" placeholder="请输入验证码" style="flex:1">
+            <span style="color:var(--primary);font-size:13px;white-space:nowrap;cursor:pointer">获取验证码</span>
+          </div>
+        </div>
+        <button class="login-btn">登 录</button>
+        <div class="login-links">
+          <a href="#">忘记密码？</a>
+          <a href="#">新用户注册</a>
+        </div>
+      </div>
+      <div class="login-divider"><span>其他登录方式</span></div>
+      <div class="social-login">
+        <div class="social-btn">💬</div>
+        <div class="social-btn">📱</div>
+      </div>
+    </div>
+    <!-- 标注 -->
+    <div class="annotation" style="top:52px;left:-4px">Logo 80x80</div>
+    <div class="annotation" style="top:240px;left:-4px">输入框高度 56px</div>
+    <div class="annotation" style="top:372px;left:-4px">按钮高度 52px</div>
+    <div class="annotation" style="top:480px;right:-4px">间距 32px</div>
+  </div>
+</div>
+
+<!-- ========== 2. 首页 ========== -->
+<div class="phone-frame">
+  <div class="phone-screen">
+    <div class="status-bar">
+      <span class="time">9:41</span>
+      <span class="icons"><span>📶</span><span>🔋</span></span>
+    </div>
+    <div class="home-header">
+      <div class="greeting">下午好，业主</div>
+      <h1>阳光花园小区</h1>
+    </div>
+    <div class="search-bar">
+      <span class="icon">🔍</span>
+      <input placeholder="搜索帖子、公告、邻居...">
+    </div>
+
+    <div class="section-title">
+      <h3>📢 小区公告</h3>
+      <a href="#">查看全部</a>
+    </div>
+    <div class="notice-card">
+      <div class="badge">置顶</div>
+      <h4>关于小区停车场收费调整的通知</h4>
+      <p>尊敬的业主：自2026年6月1日起，小区地下停车场收费标准将作如下调整...</p>
+    </div>
+
+    <div class="section-title">
+      <h3>📝 最新帖子</h3>
+      <a href="#">更多</a>
+    </div>
+
+    <div class="post-card">
+      <div class="post-header">
+        <div class="avatar a1">王</div>
+        <div class="post-user-info">
+          <div class="name">王小明</div>
+          <div class="time">3栋1202 · 2小时前</div>
+        </div>
+        <span class="post-tag tag-discuss">讨论</span>
+      </div>
+      <div class="post-title">小区东门的快递柜什么时候能修好？</div>
+      <div class="post-excerpt">最近快递都只能放在门卫那里，很不方便，有物业的朋友知道维修进度吗？</div>
+      <div class="post-footer">
+        <div class="post-stats">
+          <span class="post-stat">👍 24</span>
+          <span class="post-stat">💬 12</span>
+          <span class="post-stat">👁 156</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="post-card">
+      <div class="post-header">
+        <div class="avatar a2">李</div>
+        <div class="post-user-info">
+          <div class="name">李阿姨</div>
+          <div class="time">7栋501 · 5小时前</div>
+        </div>
+        <span class="post-tag tag-help">互助</span>
+      </div>
+      <div class="post-title">周末组织小区亲子活动，有想参加的吗？</div>
+      <div class="post-excerpt">计划周六下午在中心草坪组织小朋友画画活动，欢迎带小朋友参加~</div>
+      <div class="post-footer">
+        <div class="post-stats">
+          <span class="post-stat">👍 45</span>
+          <span class="post-stat">💬 28</span>
+          <span class="post-stat">👁 312</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-bar">
+      <div class="tab-item active"><div class="tab-icon">🏠</div>首页</div>
+      <div class="tab-item"><div class="tab-icon">📢</div>动态</div>
+      <div class="tab-item"><div class="tab-icon" style="background:var(--primary);color:#fff;border-radius:50%;width:48px;height:48px;margin-top:-20px;font-size:24px">+</div>发布</div>
+      <div class="tab-item"><div class="tab-icon">💬</div>消息</div>
+      <div class="tab-item"><div class="tab-icon">👤</div>我的</div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 3. 发帖页 ========== -->
+<div class="phone-frame">
+  <div class="phone-screen">
+    <div class="status-bar">
+      <span class="time">9:41</span>
+      <span class="icons"><span>📶</span><span>🔋</span></span>
+    </div>
+    <div class="compose-header">
+      <span class="cancel">取消</span>
+      <h2>发布帖子</h2>
+      <span class="publish">发布</span>
+    </div>
+    <div class="compose-body">
+      <input class="compose-title-input" placeholder="输入标题...">
+      <textarea class="compose-content-input" placeholder="分享你的想法、问题或建议..."></textarea>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:20px">
+        <div style="aspect-ratio:1;background:var(--cream-bg);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:28px;border:2px dashed var(--border)">+</div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
+        <span class="post-tag tag-notice" style="cursor:pointer">公告</span>
+        <span class="post-tag tag-discuss" style="cursor:pointer">讨论</span>
+        <span class="post-tag tag-help" style="cursor:pointer">互助</span>
+        <span style="padding:4px 10px;border-radius:20px;font-size:11px;background:var(--cream-bg);color:var(--text-secondary);cursor:pointer">+ 添加标签</span>
+      </div>
+    </div>
+    <div class="compose-toolbar">
+      <div class="tool-btn"><div class="icon">📷</div>图片</div>
+      <div class="tool-btn"><div class="icon">📍</div>位置</div>
+      <div class="tool-btn"><div class="icon">🏷</div>话题</div>
+      <div class="tool-btn"><div class="icon">📎</div>附件</div>
+      <div class="tool-btn"><div class="icon">📊</div>投票</div>
+    </div>
+
+    <div class="tab-bar">
+      <div class="tab-item"><div class="tab-icon">🏠</div>首页</div>
+      <div class="tab-item"><div class="tab-icon">📢</div>动态</div>
+      <div class="tab-item"><div class="tab-icon" style="background:var(--primary);color:#fff;border-radius:50%;width:48px;height:48px;margin-top:-20px;font-size:24px">+</div>发布</div>
+      <div class="tab-item"><div class="tab-icon">💬</div>消息</div>
+      <div class="tab-item"><div class="tab-icon">👤</div>我的</div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 4. 帖子详情页 ========== -->
+<div class="phone-frame">
+  <div class="phone-screen">
+    <div class="status-bar">
+      <span class="time">9:41</span>
+      <span class="icons"><span>📶</span><span>🔋</span></span>
+    </div>
+    <div class="page-title">
+      <span class="back">←</span>
+      <h2>帖子详情</h2>
+      <span style="font-size:18px">⋯</span>
+    </div>
+    <div class="detail-header">
+      <div class="detail-user">
+        <div class="avatar a1">王</div>
+        <div>
+          <div class="name">王小明</div>
+          <div class="time">3栋1202 · 2026-05-08 14:30</div>
+        </div>
+      </div>
+      <div class="detail-title">小区东门的快递柜什么时候能修好？</div>
+      <div class="detail-content">
+        最近快递都只能放在门卫那里，很不方便。快递柜已经坏了快两周了，每次取件都要跑很远去门卫那里排队。
+        <br><br>
+        有物业的朋友知道具体的维修进度吗？大概什么时候能修好呢？希望能尽快恢复使用，谢谢！
+      </div>
+      <div class="detail-images">
+        <div class="detail-img">📷</div>
+        <div class="detail-img">📷</div>
+        <div class="detail-img">📷</div>
+      </div>
+      <span class="post-tag tag-discuss">讨论</span>
+    </div>
+    <div class="detail-actions">
+      <div class="action-btn">👍 点赞 24</div>
+      <div class="action-btn">💬 评论 12</div>
+      <div class="action-btn">⭐ 收藏</div>
+      <div class="action-btn">↗ 分享</div>
+    </div>
+
+    <div class="comment-section">
+      <h4>💬 评论 (12)</h4>
+      <div class="comment-item">
+        <div class="comment-avatar avatar a2" style="width:32px;height:32px;font-size:12px">李</div>
+        <div class="comment-body">
+          <div class="name">李阿姨</div>
+          <div class="text">同问！我也很关心这个问题，上周去问了物业说已经在联系维修方了</div>
+          <div class="meta">1小时前 · 👍 5</div>
+        </div>
+      </div>
+      <div class="comment-item">
+        <div class="comment-avatar avatar a3" style="width:32px;height:32px;font-size:12px">张</div>
+        <div class="comment-body">
+          <div class="name">张业主</div>
+          <div class="text">物业回复：已联系厂家，预计本周三完成维修。</div>
+          <div class="meta">30分钟前 · 👍 18 · 🏠 物业</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="comment-input-bar">
+      <input class="comment-input" placeholder="说点什么...">
+      <button class="comment-send">发送</button>
+    </div>
+
+    <div class="tab-bar">
+      <div class="tab-item"><div class="tab-icon">🏠</div>首页</div>
+      <div class="tab-item"><div class="tab-icon">📢</div>动态</div>
+      <div class="tab-item"><div class="tab-icon" style="background:var(--primary);color:#fff;border-radius:50%;width:48px;height:48px;margin-top:-20px;font-size:24px">+</div>发布</div>
+      <div class="tab-item"><div class="tab-icon">💬</div>消息</div>
+      <div class="tab-item"><div class="tab-icon">👤</div>我的</div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 5. 个人中心 ========== -->
+<div class="phone-frame">
+  <div class="phone-screen">
+    <div class="status-bar" style="background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff">
+      <span class="time">9:41</span>
+      <span class="icons"><span>📶</span><span>🔋</span></span>
+    </div>
+    <div class="profile-header">
+      <div class="profile-avatar">👤</div>
+      <div class="profile-name">王小明</div>
+      <div class="profile-building">3栋1202 · 已认证业主</div>
+    </div>
+    <div class="profile-stats">
+      <div class="stat-item"><div class="num">12</div><div class="label">帖子</div></div>
+      <div class="stat-item"><div class="num">48</div><div class="label">关注</div></div>
+      <div class="stat-item"><div class="num">156</div><div class="label">粉丝</div></div>
+      <div class="stat-item"><div class="num">328</div><div class="label">获赞</div></div>
+    </div>
+
+    <div class="menu-section">
+      <div class="menu-item">
+        <div class="icon i1">📝</div>
+        <div class="text">我的帖子</div>
+        <div class="arrow">→</div>
+      </div>
+      <div class="menu-item">
+        <div class="icon i2">⭐</div>
+        <div class="text">我的收藏</div>
+        <div class="arrow">→</div>
+      </div>
+      <div class="menu-item">
+        <div class="icon i3">🏠</div>
+        <div class="text">房屋认证</div>
+        <div class="arrow">→</div>
+      </div>
+      <div class="menu-item">
+        <div class="icon i4">⚙️</div>
+        <div class="text">设置</div>
+        <div class="arrow">→</div>
+      </div>
+    </div>
+
+    <div class="menu-section">
+      <div class="menu-item">
+        <div class="icon i2">📋</div>
+        <div class="text">小区公告</div>
+        <div class="arrow">→</div>
+      </div>
+      <div class="menu-item">
+        <div class="icon i1">📞</div>
+        <div class="text">联系物业</div>
+        <div class="arrow">→</div>
+      </div>
+      <div class="menu-item">
+        <div class="icon i3">❓</div>
+        <div class="text">帮助与反馈</div>
+        <div class="arrow">→</div>
+      </div>
+    </div>
+
+    <div style="padding:16px 20px">
+      <button style="width:100%;background:#fff;border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;font-size:14px;color:var(--accent);cursor:pointer">退出登录</button>
+    </div>
+
+    <div class="tab-bar">
+      <div class="tab-item"><div class="tab-icon">🏠</div>首页</div>
+      <div class="tab-item"><div class="tab-icon">📢</div>动态</div>
+      <div class="tab-item"><div class="tab-icon" style="background:var(--primary);color:#fff;border-radius:50%;width:48px;height:48px;margin-top:-20px;font-size:24px">+</div>发布</div>
+      <div class="tab-item"><div class="tab-icon">💬</div>消息</div>
+      <div class="tab-item active"><div class="tab-icon">👤</div>我的</div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 6. 设计规范标注 ========== -->
+<div class="phone-frame" style="max-width:100%;grid-column:span 1">
+  <div class="phone-screen" style="min-height:auto">
+    <div class="spec-page">
+      <h2>设计规范</h2>
+
+      <div class="spec-section">
+        <h3>色彩系统</h3>
+        <div class="color-grid">
+          <div class="color-item"><div class="color-swatch" style="background:#E8A87C"></div><div class="color-info"><div class="name">Primary</div><div class="hex">#E8A87C</div></div></div>
+          <div class="color-item"><div class="color-swatch" style="background:#D4956B"></div><div class="color-info"><div class="name">Primary Dark</div><div class="hex">#D4956B</div></div></div>
+          <div class="color-item"><div class="color-swatch" style="background:#F5CBA7"></div><div class="color-info"><div class="name">Primary Light</div><div class="hex">#F5CBA7</div></div></div>
+          <div class="color-item"><div class="color-swatch" style="background:#85CDCA"></div><div class="color-info"><div class="name">Secondary</div><div class="hex">#85CDCA</div></div></div>
+          <div class="color-item"><div class="color-swatch" style="background:#E27D60"></div><div class="color-info"><div class="name">Accent</div><div class="hex">#E27D60</div></div></div>
+          <div class="color-item"><div class="color-swatch" style="background:#FFF8F0"></div><div class="color-info"><div class="name">Background</div><div class="hex">#FFF8F0</div></div></div>
+          <div class="color-item"><div class="color-swatch" style="background:#4A4A4A"></div><div class="color-info"><div class="name">Text Primary</div><div class="hex">#4A4A4A</div></div></div>
+          <div class="color-item"><div class="color-swatch" style="background:#7A7A7A"></div><div class="color-info"><div class="name">Text Secondary</div><div class="hex">#7A7A7A</div></div></div>
+        </div>
+      </div>
+
+      <div class="spec-section">
+        <h3>字体规范</h3>
+        <div class="font-demo">
+          <div class="label">H1 - 页面标题</div>
+          <div style="font-size:22px;font-weight:700">22px / Bold / 行高 1.3</div>
+        </div>
+        <div class="font-demo">
+          <div class="label">H2 - 区块标题</div>
+          <div style="font-size:18px;font-weight:600">18px / SemiBold / 行高 1.4</div>
+        </div>
+        <div class="font-demo">
+          <div class="label">H3 - 卡片标题</div>
+          <div style="font-size:15px;font-weight:600">15px / SemiBold / 行高 1.4</div>
+        </div>
+        <div class="font-demo">
+          <div class="label">Body - 正文</div>
+          <div style="font-size:14px;font-weight:400">14px / Regular / 行高 1.6</div>
+        </div>
+        <div class="font-demo">
+          <div class="label">Caption - 辅助文字</div>
+          <div style="font-size:12px;font-weight:400;color:var(--text-secondary)">12px / Regular / 行高 1.5</div>
+        </div>
+      </div>
+
+      <div class="spec-section">
+        <h3>圆角规范</h3>
+        <div style="display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap">
+          <div style="width:60px;height:60px;background:var(--primary-light);border-radius:24px;display:flex;align-items:center;justify-content:center;font-size:11px">24px</div>
+          <div style="width:60px;height:60px;background:var(--primary-light);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:11px">16px</div>
+          <div style="width:60px;height:60px;background:var(--primary-light);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:11px">10px</div>
+          <div style="width:60px;height:60px;background:var(--primary-light);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px">50%</div>
+        </div>
+      </div>
+
+      <div class="spec-section">
+        <h3>间距规范</h3>
+        <div style="display:flex;flex-wrap:wrap;gap:12px">
+          <div style="background:var(--primary-light);width:48px;height:8px;border-radius:4px"></div>
+          <div style="background:var(--primary-light);width:48px;height:12px;border-radius:4px"></div>
+          <div style="background:var(--primary-light);width:48px;height:16px;border-radius:4px"></div>
+          <div style="background:var(--primary-light);width:48px;height:20px;border-radius:4px"></div>
+          <div style="background:var(--primary-light);width:48px;height:24px;border-radius:4px"></div>
+          <div style="background:var(--primary-light);width:48px;height:32px;border-radius:4px"></div>
+        </div>
+        <div style="margin-top:8px;font-size:12px;color:var(--text-light)">8px 基准网格系统：8 / 12 / 16 / 20 / 24 / 32</div>
+      </div>
+
+      <div class="spec-section">
+        <h3>阴影规范</h3>
+        <div style="display:flex;gap:24px;flex-wrap:wrap">
+          <div style="width:80px;height:80px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,0.06);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:10px">SM</div>
+          <div style="width:80px;height:80px;background:#fff;box-shadow:0 4px 20px rgba(232,168,124,0.15);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:10px">MD</div>
+          <div style="width:80px;height:80px;background:#fff;box-shadow:0 8px 32px rgba(232,168,124,0.2);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:10px">LG</div>
+        </div>
+      </div>
+
+      <div class="spec-section">
+        <h3>页面尺寸</h3>
+        <div style="font-size:13px;line-height:2">
+          <div>手机画板尺寸：<strong>375 x 812 px</strong>（iPhone 13/14 标准）</div>
+          <div>状态栏高度：<strong>44 px</strong></div>
+          <div>底部导航栏：<strong>80 px</strong>（含安全区域）</div>
+          <div>内容左右边距：<strong>20 px</strong></div>
+          <div>卡片圆角：<strong>16 px</strong></div>
+          <div>按钮高度：<strong>52 px</strong></div>
+          <div>输入框高度：<strong>56 px</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<!-- 页面底部版权 -->
+<div style="text-align:center;padding:48px 32px;color:var(--text-light);font-size:13px">
+  邻里圈 APP 设计稿 v1.0 / 现代化扁平奶油风格 / 2026-05-08
+</div>
+
+</body>
+</html>
